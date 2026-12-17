@@ -1,3 +1,4 @@
+
 name: Build APK
 
 on:
@@ -8,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download ZIP
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Install tools
@@ -16,17 +17,22 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y unzip zip
 
-      - name: Download file
+      - name: Install gdown
         run: |
           pip install gdown
-          gdown "https://drive.google.com/uc?id=YOUR_FILE_ID" -O app.zip
+
+      - name: Download ZIP from Google Drive
+        run: |
+          gdown "https://drive.google.com/uc?id=1dU8a0qcL7lfFI8MXkuHmtOYjlVVFgk8i" -O app.zip
 
       - name: Extract ZIP
         run: |
+          mkdir -p app
           unzip -q app.zip -d app
 
       - name: Check files
         run: |
+          echo "Files found:"
           find app -maxdepth 3 -type f | head -100
 
       - name: Upload extracted files
@@ -34,4 +40,6 @@ jobs:
         with:
           name: extracted-app
           path: app/
+          if-no-files-found: error
+          retention-days: 7
           
